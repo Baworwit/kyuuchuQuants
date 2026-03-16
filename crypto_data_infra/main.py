@@ -1,11 +1,12 @@
 """
-main.py — Phase 1 Data Infrastructure Entrypoint
+main.py — CryptoQuants Entrypoint
 
 Usage:
     python main.py backfill          # backfill historical OHLCV
     python main.py live              # start live collectors
     python main.py all               # backfill then live
     python main.py health            # check DB + Redis connectivity
+    python main.py paper             # run paper trading engine
 """
 import asyncio
 import logging
@@ -63,6 +64,11 @@ async def run_live():
     )
 
 
+async def run_paper():
+    from paper.engine import run_paper_engine
+    await run_paper_engine()
+
+
 async def run_all():
     await run_backfill()
     await run_live()
@@ -98,11 +104,13 @@ if __name__ == "__main__":
             asyncio.run(run_live())
         elif mode == "all":
             asyncio.run(run_all())
+        elif mode == "paper":
+            asyncio.run(run_paper())
         elif mode == "health":
             asyncio.run(health_check())
         else:
             print(f"Unknown mode: {mode}")
-            print("Usage: python main.py [backfill|live|all|health]")
+            print("Usage: python main.py [backfill|live|all|health|paper]")
             sys.exit(1)
     except KeyboardInterrupt:
         logger.info("Shutdown requested")
