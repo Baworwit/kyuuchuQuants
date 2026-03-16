@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quant Crypto Trading Framework</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f5f4;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #9c9a92;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.22);
+    --color-text-info: #185fa5;
+    --color-background-info: #e6f1fb;
+    --color-text-success: #3b6d11;
+    --color-background-success: #eaf3de;
+    --color-text-warning: #854f0b;
+    --color-background-warning: #faeeda;
+    --color-text-danger: #a32d2d;
+    --color-background-danger: #fcebeb;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1c1c1a;
+      --color-background-secondary: #252523;
+      --color-text-primary: #e8e6de;
+      --color-text-secondary: #a8a69e;
+      --color-text-tertiary: #6a6860;
+      --color-border-tertiary: rgba(255,255,255,0.1);
+      --color-border-secondary: rgba(255,255,255,0.18);
+      --color-text-info: #85b7eb;
+      --color-background-info: #042c53;
+      --color-text-success: #97c459;
+      --color-background-success: #173404;
+      --color-text-warning: #ef9f27;
+      --color-background-warning: #412402;
+      --color-text-danger: #f09595;
+      --color-background-danger: #501313;
+    }
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    padding: 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  h1 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 20px; }
+  .nav { display: flex; gap: 4px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 20px; overflow-x: auto; }
+  .nav-btn { padding: 6px 14px; font-size: 13px; border: none; background: none; color: var(--color-text-secondary); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .15s; font-family: var(--font-sans); }
+  .nav-btn:hover { color: var(--color-text-primary); }
+  .nav-btn.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); font-weight: 500; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .phase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .phase-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; }
+  .phase-num { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
+  .phase-title { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+  .phase-items { list-style: none; font-size: 13px; color: var(--color-text-secondary); }
+  .phase-items li { padding: 3px 0; padding-left: 14px; position: relative; }
+  .phase-items li::before { content: '·'; position: absolute; left: 0; color: var(--color-text-tertiary); }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; margin: 2px; font-weight: 500; }
+  .tag-blue { background: var(--color-background-info); color: var(--color-text-info); }
+  .tag-green { background: var(--color-background-success); color: var(--color-text-success); }
+  .tag-amber { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .tag-red { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .strat-row { display: grid; grid-template-columns: 180px 1fr auto; gap: 12px; align-items: start; padding: 14px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .strat-row:last-child { border-bottom: none; }
+  .strat-name { font-size: 14px; font-weight: 500; }
+  .strat-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+  .meter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .meter-label { font-size: 13px; color: var(--color-text-secondary); width: 120px; flex-shrink: 0; }
+  .meter-bar { flex: 1; height: 6px; background: var(--color-border-tertiary); border-radius: 3px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 3px; }
+  .code-block { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary); overflow-x: auto; line-height: 1.6; white-space: pre; margin: 10px 0; }
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .stack-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .stack-cat { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+  .stack-item { font-size: 13px; padding: 2px 0; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-blue { background: var(--color-text-info); }
+  .dot-green { background: var(--color-text-success); }
+  .dot-amber { background: var(--color-text-warning); }
+  .risk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .risk-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 14px; }
+  .risk-title { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .risk-val { font-size: 22px; font-weight: 500; margin-bottom: 2px; }
+  .risk-sub { font-size: 12px; color: var(--color-text-secondary); }
+  .warn { background: var(--color-background-warning); border-left: 3px solid var(--color-text-warning); border-radius: 4px; padding: 10px 14px; font-size: 13px; color: var(--color-text-warning); margin: 12px 0; }
+  .section-heading { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .05em; }
+  .action-btn { margin-top: 8px; margin-right: 8px; padding: 8px 16px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: none; cursor: pointer; font-family: var(--font-sans); color: var(--color-text-primary); }
+  .action-btn:hover { background: var(--color-background-secondary); }
+  input[type=range] { width: 100%; margin-top: 8px; accent-color: var(--color-text-info); }
+</style>
+</head>
+<body>
+
+<h1>Quant Crypto Trading Framework</h1>
+<p class="subtitle">Roadmap · Strategies · Risk Management · Tech Stack · Pipeline</p>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('roadmap',this)">Roadmap</button>
+  <button class="nav-btn" onclick="show('strategies',this)">Strategies</button>
+  <button class="nav-btn" onclick="show('risk',this)">Risk Management</button>
+  <button class="nav-btn" onclick="show('stack',this)">Tech Stack</button>
+  <button class="nav-btn" onclick="show('pipeline',this)">Pipeline</button>
+</div>
+
+<!-- ROADMAP -->
+<div class="section active" id="roadmap">
+  <div class="phase-grid">
+    <div class="phase-card">
+      <div class="phase-num">Phase 1 · เดือน 1–2</div>
+      <div class="phase-title">Data Infrastructure</div>
+      <ul class="phase-items">
+        <li>เชื่อม Exchange API (Binance, OKX, Bybit)</li>
+        <li>เก็บ OHLCV + Order Book + Trades</li>
+        <li>On-chain data (Glassnode, Dune Analytics)</li>
+        <li>Time-series DB (TimescaleDB / InfluxDB)</li>
+        <li>Data pipeline + quality checks</li>
+      </ul>
+      <div style="margin-top:12px">
+        <span class="tag tag-blue">ccxt</span>
+        <span class="tag tag-blue">TimescaleDB</span>
+        <span class="tag tag-blue">Redis</span>
+      </div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">Phase 2 · เดือน 2–3</div>
+      <div class="phase-title">Strategy Research</div>
+      <ul class="phase-items">
+        <li>Alpha generation (signals, features)</li>
+        <li>Backtesting framework (vectorbt)</li>
+        <li>Walk-forward validation</li>
+        <li>Transaction cost modeling</li>
+        <li>Slippage &amp; market impact estimation</li>
+      </ul>
+      <div style="margin-top:12px">
+        <span class="tag tag-green">vectorbt</span>
+        <span class="tag tag-green">pandas</span>
+        <span class="tag tag-green">scipy</span>
+      </div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">Phase 3 · เดือน 3–4</div>
+      <div class="phase-title">Risk Framework</div>
+      <ul class="phase-items">
+        <li>Position sizing (Kelly / fixed fraction)</li>
+        <li>Portfolio-level risk limits</li>
+        <li>Drawdown circuit breaker</li>
+        <li>Correlation &amp; concentration limits</li>
+        <li>VaR / CVaR calculations</li>
+      </ul>
+      <div style="margin-top:12px">
+        <span class="tag tag-amber">pyfolio</span>
+        <span class="tag tag-amber">riskfolio-lib</span>
+      </div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">Phase 4 · เดือน 4–5</div>
+      <div class="phase-title">Execution Engine</div>
+      <ul class="phase-items">
+        <li>Order routing &amp; smart order split</li>
+        <li>TWAP / VWAP execution algos</li>
+        <li>Latency optimization</li>
+        <li>Paper trading (sandbox)</li>
+        <li>Live deployment แบบ gradual rollout</li>
+      </ul>
+      <div style="margin-top:12px">
+        <span class="tag tag-red">WebSocket</span>
+        <span class="tag tag-red">asyncio</span>
+      </div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">Phase 5 · ongoing</div>
+      <div class="phase-title">Monitor &amp; Iterate</div>
+      <ul class="phase-items">
+        <li>Real-time P&amp;L dashboard</li>
+        <li>Strategy performance attribution</li>
+        <li>Regime detection &amp; strategy switching</li>
+        <li>Alpha decay monitoring</li>
+        <li>Re-optimization cycle</li>
+      </ul>
+      <div style="margin-top:12px">
+        <span class="tag tag-blue">Grafana</span>
+        <span class="tag tag-blue">Prometheus</span>
+      </div>
+    </div>
+    <div class="phase-card" style="border-color:var(--color-border-secondary)">
+      <div class="phase-num">ความเสี่ยงที่ต้องรู้</div>
+      <div class="phase-title">Common Pitfalls</div>
+      <ul class="phase-items">
+        <li>Overfitting จาก backtest</li>
+        <li>Look-ahead bias ใน feature engineering</li>
+        <li>Liquidity risk ใน altcoins</li>
+        <li>Exchange outages &amp; API limits</li>
+        <li>Funding rate / liquidation ใน perp</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- STRATEGIES -->
+<div class="section" id="strategies">
+  <div class="warn">เริ่มด้วย 1–2 strategies ก่อน ทำให้ดีก่อนขยาย ปริมาณ strategies ≠ ผลกำไร</div>
+  <div>
+    <div class="strat-row">
+      <div><div class="strat-name">Trend Following</div><div style="margin-top:4px"><span class="tag tag-green">Beginner-friendly</span></div></div>
+      <div class="strat-desc">ซื้อเมื่อ momentum เป็นบวก ขายเมื่อกลับตัว ใช้ EMA crossover, Breakout, Donchian Channel เหมาะกับ BTC/ETH timeframe 4H–1D</div>
+      <div><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">ความยาก</div><div style="color:var(--color-text-success);font-size:13px;font-weight:500">★★☆☆☆</div></div>
+    </div>
+    <div class="strat-row">
+      <div><div class="strat-name">Mean Reversion</div><div style="margin-top:4px"><span class="tag tag-blue">Intermediate</span></div></div>
+      <div class="strat-desc">ซื้อเมื่อราคา oversold กลับจาก RSI/Bollinger Band ขายเมื่อ overbought ต้องระวัง trending market ที่ไม่ revert</div>
+      <div><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">ความยาก</div><div style="color:var(--color-text-info);font-size:13px;font-weight:500">★★★☆☆</div></div>
+    </div>
+    <div class="strat-row">
+      <div><div class="strat-name">Stat Arbitrage</div><div style="margin-top:4px"><span class="tag tag-amber">Advanced</span></div></div>
+      <div class="strat-desc">หาคู่ crypto ที่ cointegrated (เช่น BTC-ETH, SOL-AVAX) trade spread เมื่อ z-score เกิน threshold ใช้ pairs trading หรือ basket</div>
+      <div><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">ความยาก</div><div style="color:var(--color-text-warning);font-size:13px;font-weight:500">★★★★☆</div></div>
+    </div>
+    <div class="strat-row">
+      <div><div class="strat-name">Funding Rate Arb</div><div style="margin-top:4px"><span class="tag tag-blue">Intermediate</span></div></div>
+      <div class="strat-desc">ใช้ความต่าง Funding Rate ระหว่าง exchanges หรือ spot vs perp hedge neutral position เก็บ funding yield ความเสี่ยงต่ำแต่ขนาด capital สำคัญ</div>
+      <div><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">ความยาก</div><div style="color:var(--color-text-info);font-size:13px;font-weight:500">★★★☆☆</div></div>
+    </div>
+    <div class="strat-row">
+      <div><div class="strat-name">On-chain Alpha</div><div style="margin-top:4px"><span class="tag tag-red">Expert</span></div></div>
+      <div class="strat-desc">ใช้ on-chain signals: whale wallet moves, exchange inflows/outflows, stablecoin supply, DEX liquidity flows ต้องการ data engineering ระดับสูง</div>
+      <div><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px">ความยาก</div><div style="color:var(--color-text-danger);font-size:13px;font-weight:500">★★★★★</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RISK -->
+<div class="section" id="risk">
+  <div class="risk-grid">
+    <div class="risk-card">
+      <div class="risk-title">Max Position Size</div>
+      <div class="risk-val" id="rpos">2%</div>
+      <div class="risk-sub">ต่อ trade ของ portfolio</div>
+      <input type="range" min="1" max="10" value="2" oninput="document.getElementById('rpos').textContent=this.value+'%'">
+    </div>
+    <div class="risk-card">
+      <div class="risk-title">Daily Loss Limit</div>
+      <div class="risk-val" id="rdaily">5%</div>
+      <div class="risk-sub">หยุด trade เมื่อ drawdown ถึง</div>
+      <input type="range" min="1" max="20" value="5" oninput="document.getElementById('rdaily').textContent=this.value+'%'">
+    </div>
+    <div class="risk-card">
+      <div class="risk-title">Max Drawdown</div>
+      <div class="risk-val" id="rdd">20%</div>
+      <div class="risk-sub">ระดับ circuit breaker</div>
+      <input type="range" min="5" max="50" value="20" oninput="document.getElementById('rdd').textContent=this.value+'%'">
+    </div>
+    <div class="risk-card">
+      <div class="risk-title">Leverage Limit</div>
+      <div class="risk-val" id="rlev">3×</div>
+      <div class="risk-sub">สูงสุดต่อ position</div>
+      <input type="range" min="1" max="20" value="3" oninput="document.getElementById('rlev').textContent=this.value+'×'">
+    </div>
+  </div>
+  <div class="section-heading">Risk Metrics ที่ต้อง track</div>
+  <div class="meter-row"><span class="meter-label">Sharpe Ratio</span><div class="meter-bar"><div class="meter-fill" style="width:70%;background:var(--color-text-success)"></div></div><span style="font-size:12px;width:80px;text-align:right;color:var(--color-text-secondary)">เป้า &gt; 1.5</span></div>
+  <div class="meter-row"><span class="meter-label">Sortino Ratio</span><div class="meter-bar"><div class="meter-fill" style="width:65%;background:var(--color-text-success)"></div></div><span style="font-size:12px;width:80px;text-align:right;color:var(--color-text-secondary)">เป้า &gt; 2.0</span></div>
+  <div class="meter-row"><span class="meter-label">Win Rate</span><div class="meter-bar"><div class="meter-fill" style="width:55%;background:var(--color-text-info)"></div></div><span style="font-size:12px;width:80px;text-align:right;color:var(--color-text-secondary)">~ 45–55%</span></div>
+  <div class="meter-row"><span class="meter-label">Profit Factor</span><div class="meter-bar"><div class="meter-fill" style="width:60%;background:var(--color-text-info)"></div></div><span style="font-size:12px;width:80px;text-align:right;color:var(--color-text-secondary)">เป้า &gt; 1.3</span></div>
+  <div class="meter-row"><span class="meter-label">Max Drawdown</span><div class="meter-bar"><div class="meter-fill" style="width:30%;background:var(--color-text-danger)"></div></div><span style="font-size:12px;width:80px;text-align:right;color:var(--color-text-secondary)">ต่ำยิ่งดี</span></div>
+  <div class="meter-row"><span class="meter-label">Calmar Ratio</span><div class="meter-bar"><div class="meter-fill" style="width:50%;background:var(--color-text-warning)"></div></div><span style="font-size:12px;width:80px;text-align:right;color:var(--color-text-secondary)">เป้า &gt; 1.0</span></div>
+  <div class="warn" style="margin-top:16px">ใน crypto leverage &gt; 5× มักทำให้ account ถูก wipe แม้ strategy จะดี เพราะ volatility สูง และ funding rate กิน P&L</div>
+</div>
+
+<!-- TECH STACK -->
+<div class="section" id="stack">
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="stack-cat">Data Layer</div>
+      <div class="stack-item"><div class="dot dot-blue"></div>ccxt — Exchange connectivity</div>
+      <div class="stack-item"><div class="dot dot-blue"></div>TimescaleDB — Time-series storage</div>
+      <div class="stack-item"><div class="dot dot-blue"></div>Redis — Live tick caching</div>
+      <div class="stack-item"><div class="dot dot-blue"></div>Glassnode / Dune — On-chain data</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-cat">Research &amp; Backtest</div>
+      <div class="stack-item"><div class="dot dot-green"></div>vectorbt — Fast vectorized backtest</div>
+      <div class="stack-item"><div class="dot dot-green"></div>pandas / numpy — Data manipulation</div>
+      <div class="stack-item"><div class="dot dot-green"></div>scipy / statsmodels — Statistics</div>
+      <div class="stack-item"><div class="dot dot-green"></div>Jupyter — Research notebooks</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-cat">Portfolio &amp; Risk</div>
+      <div class="stack-item"><div class="dot dot-amber"></div>riskfolio-lib — Portfolio optimization</div>
+      <div class="stack-item"><div class="dot dot-amber"></div>pyfolio — Performance analysis</div>
+      <div class="stack-item"><div class="dot dot-amber"></div>empyrical — Risk metrics</div>
+      <div class="stack-item"><div class="dot dot-amber"></div>QuantLib — Advanced risk models</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-cat">Execution</div>
+      <div class="stack-item"><div class="dot dot-blue"></div>asyncio + aiohttp — Async I/O</div>
+      <div class="stack-item"><div class="dot dot-blue"></div>WebSocket — Real-time feed</div>
+      <div class="stack-item"><div class="dot dot-blue"></div>APScheduler — Job scheduling</div>
+      <div class="stack-item"><div class="dot dot-blue"></div>Docker — Containerized deployment</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-cat">Monitoring</div>
+      <div class="stack-item"><div class="dot dot-green"></div>Grafana — P&amp;L dashboard</div>
+      <div class="stack-item"><div class="dot dot-green"></div>Prometheus — Metrics collection</div>
+      <div class="stack-item"><div class="dot dot-green"></div>Telegram Bot — Alerts &amp; reports</div>
+      <div class="stack-item"><div class="dot dot-green"></div>MLflow — Experiment tracking</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-cat">Infrastructure</div>
+      <div class="stack-item"><div class="dot dot-amber"></div>AWS / GCP — Cloud hosting</div>
+      <div class="stack-item"><div class="dot dot-amber"></div>GitHub Actions — CI/CD</div>
+      <div class="stack-item"><div class="dot dot-amber"></div>PostgreSQL — Config &amp; logs</div>
+      <div class="stack-item"><div class="dot dot-amber"></div>Linux VPS — Low-latency server</div>
+    </div>
+  </div>
+  <div class="section-heading">Quick Start — ติดตั้ง core dependencies</div>
+  <div class="code-block">pip install ccxt vectorbt pandas numpy scipy \
+    riskfolio-lib pyfolio empyrical \
+    aiohttp websockets redis \
+    sqlalchemy psycopg2-binary \
+    prometheus-client grafana-api</div>
+</div>
+
+<!-- PIPELINE -->
+<div class="section" id="pipeline">
+  <div class="section-heading">Architecture Overview</div>
+  <div class="code-block">[ Market Data ]  →  [ Feature Engine ]  →  [ Signal Gen ]
+      ↓                                              ↓
+[ On-chain Data ]                          [ Position Sizer ]
+      ↓                                              ↓
+[ Data Store  ]  ←  [ Risk Manager ]  ←  [ Order Manager ]
+                             ↓                       ↓
+                      [ Circuit Breaker ]    [ Exchange API ]
+                             ↓                       ↓
+                      [ Alert / Stop ]       [ Fill Handler ]
+                                                      ↓
+                                             [ P&L Tracker ]</div>
+
+  <div class="section-heading">Core Loop (Pseudocode)</div>
+  <div class="code-block">async def trading_loop():
+    while True:
+        # 1. Ingest live data
+        ticks = await exchange.fetch_ohlcv(symbol, '1h')
+
+        # 2. Compute features
+        features = compute_signals(ticks)  # RSI, EMA, vol, etc.
+
+        # 3. Generate signal
+        signal = strategy.predict(features)  # +1 long, -1 short, 0 flat
+
+        # 4. Risk check
+        size = risk_manager.size_position(signal, portfolio)
+        if risk_manager.is_circuit_breaker_active():
+            continue
+
+        # 5. Execute
+        if size != current_position:
+            order = await exchange.create_order(
+                symbol, 'market',
+                'buy' if size > 0 else 'sell',
+                abs(size)
+            )
+
+        # 6. Log & monitor
+        logger.log_trade(order, portfolio)
+        await asyncio.sleep(60)</div>
+
+  <div class="section-heading">Backtest Template</div>
+  <div class="code-block">import vectorbt as vbt
+import pandas as pd
+
+# Load data
+btc = vbt.YFData.download('BTC-USD', period='2y').get('Close')
+
+# Define signals
+fast_ma = btc.rolling(20).mean()
+slow_ma = btc.rolling(50).mean()
+entries = fast_ma > slow_ma   # crossover up
+exits   = fast_ma &lt; slow_ma   # crossover down
+
+# Run portfolio simulation
+pf = vbt.Portfolio.from_signals(
+    btc, entries, exits,
+    fees=0.001,        # 0.1% taker fee
+    slippage=0.0005,   # 0.05% slippage
+    init_cash=10_000
+)
+
+print(pf.stats())   # Sharpe, Sortino, Max DD, etc.</div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

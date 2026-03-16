@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 2 — Strategy Research</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    --bg: #ffffff;
+    --bg2: #f5f5f4;
+    --bg3: #efefed;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #9c9a92;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.2);
+    --blue: #185fa5; --blue-bg: #e6f1fb; --blue-mid: #378add;
+    --green: #3b6d11; --green-bg: #eaf3de; --green-mid: #639922;
+    --amber: #854f0b; --amber-bg: #faeeda; --amber-mid: #ef9f27;
+    --red: #a32d2d; --red-bg: #fcebeb; --red-mid: #e24b4a;
+    --teal: #0f6e56; --teal-bg: #e1f5ee; --teal-mid: #1d9e75;
+    --r-md: 8px; --r-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
+      --text: #e8e6de; --text2: #a8a69e; --text3: #6a6860;
+      --border: rgba(255,255,255,0.09); --border2: rgba(255,255,255,0.16);
+      --blue: #85b7eb; --blue-bg: #042c53; --blue-mid: #378add;
+      --green: #97c459; --green-bg: #173404; --green-mid: #639922;
+      --amber: #ef9f27; --amber-bg: #412402; --amber-mid: #ba7517;
+      --red: #f09595; --red-bg: #501313; --red-mid: #e24b4a;
+      --teal: #5dcaa5; --teal-bg: #04342c; --teal-mid: #1d9e75;
+    }
+  }
+  body { font-family: var(--font-sans); background: var(--bg); color: var(--text); padding: 24px; max-width: 980px; margin: 0 auto; line-height: 1.6; }
+
+  /* Header */
+  .header { margin-bottom: 20px; }
+  .breadcrumb { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+  .breadcrumb span { color: var(--text2); }
+  h1 { font-size: 20px; font-weight: 500; }
+  .subtitle { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .phase-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--blue-bg); color: var(--blue); font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; margin-top: 10px; }
+  .phase-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+
+  /* Nav */
+  .nav { display: flex; gap: 2px; border-bottom: 0.5px solid var(--border); margin-bottom: 24px; overflow-x: auto; }
+  .nav-btn { padding: 7px 14px; font-size: 13px; border: none; background: none; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; font-family: var(--font-sans); transition: color .15s; }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Cards */
+  .card { border: 0.5px solid var(--border); border-radius: var(--r-lg); padding: 16px 18px; margin-bottom: 12px; }
+  .card-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--text2); line-height: 1.55; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* Code */
+  .code { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--r-md); padding: 13px 15px; font-family: var(--font-mono); font-size: 12px; color: var(--text); overflow-x: auto; white-space: pre; line-height: 1.65; margin: 10px 0; }
+  .code .c { color: var(--text3); }
+  .code .kw { color: var(--blue); }
+  .code .fn { color: var(--teal); }
+  .code .str { color: var(--green); }
+  .code .num { color: var(--amber); }
+
+  /* Tags */
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; margin: 2px; }
+  .tag-blue { background: var(--blue-bg); color: var(--blue); }
+  .tag-green { background: var(--green-bg); color: var(--green); }
+  .tag-amber { background: var(--amber-bg); color: var(--amber); }
+  .tag-red { background: var(--red-bg); color: var(--red); }
+  .tag-teal { background: var(--teal-bg); color: var(--teal); }
+
+  /* Section heading */
+  .sh { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin: 20px 0 8px; }
+
+  /* Warn / info */
+  .warn { background: var(--amber-bg); border-left: 3px solid var(--amber-mid); border-radius: 4px; padding: 10px 14px; font-size: 13px; color: var(--amber); margin: 12px 0; }
+  .info { background: var(--blue-bg); border-left: 3px solid var(--blue-mid); border-radius: 4px; padding: 10px 14px; font-size: 13px; color: var(--blue); margin: 12px 0; }
+  .good { background: var(--green-bg); border-left: 3px solid var(--green-mid); border-radius: 4px; padding: 10px 14px; font-size: 13px; color: var(--green); margin: 12px 0; }
+
+  /* Feature list */
+  .feat-list { list-style: none; font-size: 13px; }
+  .feat-list li { padding: 5px 0 5px 18px; position: relative; border-bottom: 0.5px solid var(--border); color: var(--text2); }
+  .feat-list li:last-child { border-bottom: none; }
+  .feat-list li::before { content: '·'; position: absolute; left: 0; color: var(--text3); font-size: 16px; line-height: 1.4; }
+  .feat-list li strong { color: var(--text); font-weight: 500; }
+
+  /* Flow step */
+  .step-row { display: flex; gap: 14px; margin-bottom: 14px; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--bg2); border: 0.5px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; color: var(--text2); margin-top: 1px; }
+  .step-body { flex: 1; }
+  .step-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .step-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* Signal table */
+  .sig-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .sig-table th { text-align: left; padding: 7px 10px; font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; border-bottom: 0.5px solid var(--border2); }
+  .sig-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--border); color: var(--text2); vertical-align: top; }
+  .sig-table tr:last-child td { border-bottom: none; }
+  .sig-table td:first-child { color: var(--text); font-weight: 500; }
+
+  /* Interactive: cost model */
+  .slider-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  .slider-label { font-size: 13px; color: var(--text2); width: 160px; flex-shrink: 0; }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--blue-mid); }
+  .slider-val { font-size: 13px; font-weight: 500; min-width: 56px; text-align: right; }
+  .result-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--r-md); padding: 14px 16px; margin-top: 14px; }
+  .result-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+  .result-row.total { border-top: 0.5px solid var(--border2); margin-top: 6px; padding-top: 8px; font-weight: 500; font-size: 14px; }
+  .result-row span:last-child { font-variant-numeric: tabular-nums; }
+
+  /* WF Viz */
+  .wf-container { overflow-x: auto; padding-bottom: 8px; }
+  .wf-bar-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .wf-label { font-size: 11px; color: var(--text3); width: 48px; flex-shrink: 0; text-align: right; }
+  .wf-track { flex: 1; height: 28px; background: var(--bg2); border-radius: 4px; position: relative; overflow: hidden; }
+  .wf-seg { position: absolute; top: 0; height: 100%; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; }
+  .seg-train { background: var(--blue-bg); color: var(--blue); border: 0.5px solid var(--blue); }
+  .seg-test  { background: var(--amber-bg); color: var(--amber); border: 0.5px solid var(--amber-mid); }
+  .wf-legend { display: flex; gap: 16px; margin-top: 8px; }
+  .wf-leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .wf-leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* Impact viz */
+  .impact-bar-wrap { margin: 10px 0; }
+  .impact-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .impact-track { height: 8px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+  .impact-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+
+  /* Checklist */
+  .check-list { list-style: none; font-size: 13px; }
+  .check-list li { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 0.5px solid var(--border); color: var(--text2); }
+  .check-list li:last-child { border-bottom: none; }
+  .check-icon { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; margin-top: 1px; }
+  .check-icon.ok  { background: var(--green-bg); color: var(--green); }
+  .check-icon.warn { background: var(--amber-bg); color: var(--amber); }
+  .check-icon.bad  { background: var(--red-bg); color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="breadcrumb">Quant Crypto Trading Framework › <span>Phase 2</span></div>
+  <h1>Strategy Research</h1>
+  <p class="subtitle">เดือน 2–3 · Alpha generation, backtesting, walk-forward validation, cost modeling</p>
+  <span class="phase-badge">Phase 2 of 5</span>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('alpha',this)">Alpha Generation</button>
+  <button class="nav-btn" onclick="show('backtest',this)">Backtesting</button>
+  <button class="nav-btn" onclick="show('wfv',this)">Walk-Forward</button>
+  <button class="nav-btn" onclick="show('costs',this)">Transaction Costs</button>
+  <button class="nav-btn" onclick="show('slippage',this)">Slippage & Impact</button>
+  <button class="nav-btn" onclick="show('checklist',this)">Checklist</button>
+</div>
+
+<!-- ── ALPHA GENERATION ─────────────────────────────────────── -->
+<div class="section active" id="alpha">
+  <div class="info">Alpha = ส่วนที่ strategy ทำได้ดีกว่า benchmark (buy-and-hold BTC) · ต้องหา signal ที่มี predictive power จริงๆ ไม่ใช่แค่ overfit กับ historical data</div>
+
+  <div class="sh">Signal Categories</div>
+  <table class="sig-table">
+    <thead><tr><th>Category</th><th>Signals</th><th>Timeframe</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Technical Momentum</td>
+        <td><span class="tag tag-blue">EMA cross</span><span class="tag tag-blue">RSI</span><span class="tag tag-blue">MACD</span><span class="tag tag-blue">ADX</span></td>
+        <td>1H – 1D</td>
+        <td>ง่ายสุด ทุกคนใช้ → alpha decay เร็ว แต่ยังใช้ได้ใน crypto เพราะ retail dominant</td>
+      </tr>
+      <tr>
+        <td>Volatility</td>
+        <td><span class="tag tag-blue">ATR</span><span class="tag tag-blue">Bollinger width</span><span class="tag tag-blue">Realized vol</span></td>
+        <td>4H – 1D</td>
+        <td>ใช้ทำ position sizing ดีกว่าใช้เป็น entry signal โดยตรง</td>
+      </tr>
+      <tr>
+        <td>Volume Profile</td>
+        <td><span class="tag tag-green">OBV</span><span class="tag tag-green">VWAP</span><span class="tag tag-green">Volume delta</span></td>
+        <td>15M – 4H</td>
+        <td>Volume confirms price moves · low volume breakouts fail บ่อย</td>
+      </tr>
+      <tr>
+        <td>Order Book</td>
+        <td><span class="tag tag-amber">Bid-ask spread</span><span class="tag tag-amber">Order imbalance</span><span class="tag tag-amber">Depth ratio</span></td>
+        <td>1M – 15M</td>
+        <td>ต้องการ Level 2 data · alpha สูงแต่ implement ยาก</td>
+      </tr>
+      <tr>
+        <td>Funding & Perp</td>
+        <td><span class="tag tag-teal">Funding rate</span><span class="tag tag-teal">Open interest</span><span class="tag tag-teal">Basis</span></td>
+        <td>8H (funding)</td>
+        <td>Unique to crypto · funding rate สูงมาก = crowded long = reversal signal</td>
+      </tr>
+      <tr>
+        <td>On-chain</td>
+        <td><span class="tag tag-red">Exchange flows</span><span class="tag tag-red">SOPR</span><span class="tag tag-red">MVRV</span><span class="tag tag-red">NVT</span></td>
+        <td>Daily</td>
+        <td>Long-term alpha · ไม่เหมาะกับ short-term trading แต่ดีมากสำหรับ regime detection</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sh">Feature Engineering Pipeline</div>
+  <div class="step-row">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <div class="step-title">Raw Data</div>
+      <div class="step-desc">OHLCV · order book snapshots · trade tape · funding rates · on-chain metrics</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <div class="step-title">Cleaning & Alignment</div>
+      <div class="step-desc">Fill gaps (forward fill max 3 bars) · remove outliers (Z-score > 5σ) · align timestamps ข้าม exchanges · handle exchange outage periods</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <div class="step-title">Feature Computation</div>
+      <div class="step-desc">คำนวณ indicators บน rolling window · ระวัง look-ahead bias อย่าใช้ <code style="font-family:var(--font-mono);font-size:11px;background:var(--bg2);padding:1px 4px;border-radius:3px">.shift(-1)</code> ผิดทิศ · ใช้ <code style="font-family:var(--font-mono);font-size:11px;background:var(--bg2);padding:1px 4px;border-radius:3px">.rolling(n, min_periods=n)</code> เสมอ</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <div class="step-title">Normalization</div>
+      <div class="step-desc">Z-score normalization แบบ rolling (ไม่ใช่ global) · percent change แทนราคา absolute · rank transform ช่วย robust outliers</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <div class="step-title">Feature Selection</div>
+      <div class="step-desc">IC (Information Coefficient) analysis · correlation matrix ดู redundancy · mutual information · ตัด features ที่ IC &lt; 0.02 ทิ้ง</div>
+    </div>
+  </div>
+
+  <div class="sh">IC Analysis Code</div>
+  <div class="code"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> scipy.stats <span class="kw">import</span> spearmanr
+
+<span class="kw">def</span> <span class="fn">compute_ic</span>(features: pd.DataFrame, returns: pd.Series, lag: int = <span class="num">1</span>):
+    <span class="str">"""Information Coefficient (Spearman rank corr) per feature."""</span>
+    ic_scores = {}
+    forward_returns = returns.shift(-lag)  <span class="c"># next-bar return</span>
+
+    <span class="kw">for</span> col <span class="kw">in</span> features.columns:
+        valid = features[col].notna() & forward_returns.notna()
+        ic, pval = spearmanr(features[col][valid], forward_returns[valid])
+        ic_scores[col] = {<span class="str">'IC'</span>: ic, <span class="str">'p-value'</span>: pval,
+                          <span class="str">'|IC|'</span>: abs(ic)}
+
+    <span class="kw">return</span> pd.DataFrame(ic_scores).T.sort_values(<span class="str">'|IC|'</span>, ascending=<span class="kw">False</span>)
+
+<span class="c"># Keep only statistically significant features</span>
+ic_df = compute_ic(features, returns)
+good_features = ic_df[(ic_df[<span class="str">'|IC|'</span>] > <span class="num">0.02</span>) & (ic_df[<span class="str">'p-value'</span>] < <span class="num">0.05</span>)].index</div>
+
+  <div class="warn">⚠ Look-ahead bias คือฆาตกรอันดับหนึ่งของ backtest · ตรวจสอบทุก feature ว่าใช้ข้อมูลที่รู้ ณ เวลา t เท่านั้น โดยเฉพาะ normalization stats ที่ต้องเป็น rolling ไม่ใช่ full-sample</div>
+</div>
+
+<!-- ── BACKTESTING ──────────────────────────────────────────── -->
+<div class="section" id="backtest">
+  <div class="good">vectorbt ทำงานแบบ vectorized ทั้งหมด → เร็วกว่า loop-based backtest 100–1000x และรองรับ parameter sweep ได้พร้อมกัน</div>
+
+  <div class="sh">Backtest Framework — vectorbt</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">ข้อดี vectorbt</div>
+      <ul class="feat-list">
+        <li><strong>Speed</strong> — ทดสอบ 1,000+ param combos ใน วินาที</li>
+        <li><strong>Metrics built-in</strong> — Sharpe, Sortino, Calmar, Max DD, Win Rate ครบ</li>
+        <li><strong>Multi-asset</strong> — ทดสอบพร้อมกันหลาย symbols</li>
+        <li><strong>Custom signals</strong> — รับ numpy arrays โดยตรง</li>
+        <li><strong>Realistic fees</strong> — fixed + percentage + slippage</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Backtest Pitfalls</div>
+      <ul class="feat-list">
+        <li><strong>Survivorship bias</strong> — test บน coins ที่ยังอยู่เท่านั้น = optimistic</li>
+        <li><strong>Data snooping</strong> — ลอง params เยอะ → overfit</li>
+        <li><strong>Ignoring fees</strong> — 0.1% taker × 2 trades/day = 6%/month</li>
+        <li><strong>No slippage</strong> — altcoin อาจ slippage 0.5–2%</li>
+        <li><strong>Look-ahead</strong> — ใช้ close price ตอน signal = look-ahead ถ้า trade บน close เดียวกัน</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sh">Complete Backtest Template</div>
+  <div class="code"><span class="kw">import</span> vectorbt <span class="kw">as</span> vbt
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="c"># ── 1. Load data ─────────────────────────────────────────────</span>
+btc = vbt.CCXTData.download(
+    symbols=<span class="str">'BTC/USDT'</span>,
+    exchange=<span class="str">'binance'</span>,
+    timeframe=<span class="str">'4h'</span>,
+    start=<span class="str">'2022-01-01'</span>,
+    end=<span class="str">'2024-01-01'</span>
+).get(<span class="str">'Close'</span>)
+
+<span class="c"># ── 2. Features (NO look-ahead) ──────────────────────────────</span>
+fast = btc.ewm(span=<span class="num">12</span>, adjust=<span class="kw">False</span>).mean()
+slow = btc.ewm(span=<span class="num">26</span>, adjust=<span class="kw">False</span>).mean()
+rsi  = vbt.RSI.run(btc, window=<span class="num">14</span>).rsi
+
+<span class="c"># ── 3. Signals ───────────────────────────────────────────────</span>
+<span class="c"># Trade on NEXT bar open after signal fires (no look-ahead)</span>
+entries = ((fast > slow) & (rsi < <span class="num">65</span>)).shift(<span class="num">1</span>).fillna(<span class="kw">False</span>)
+exits   = ((fast < slow) | (rsi > <span class="num">75</span>)).shift(<span class="num">1</span>).fillna(<span class="kw">False</span>)
+
+<span class="c"># ── 4. Portfolio simulation ──────────────────────────────────</span>
+pf = vbt.Portfolio.from_signals(
+    btc,
+    entries, exits,
+    fees=<span class="num">0.001</span>,          <span class="c"># 0.1% taker</span>
+    slippage=<span class="num">0.0005</span>,     <span class="c"># 0.05% slippage (conservative)</span>
+    init_cash=<span class="num">10_000</span>,
+    size=<span class="num">0.02</span>,            <span class="c"># 2% of portfolio per trade</span>
+    size_type=<span class="str">'valuepercent'</span>,
+    call_seq=<span class="str">'auto'</span>,
+)
+
+<span class="c"># ── 5. Stats ─────────────────────────────────────────────────</span>
+stats = pf.stats()
+print(stats[[
+    <span class="str">'Start Value'</span>, <span class="str">'End Value'</span>, <span class="str">'Total Return [%]'</span>,
+    <span class="str">'Sharpe Ratio'</span>, <span class="str">'Sortino Ratio'</span>, <span class="str">'Max Drawdown [%]'</span>,
+    <span class="str">'Win Rate [%]'</span>, <span class="str">'Profit Factor'</span>, <span class="str">'Total Trades'</span>
+]])
+
+<span class="c"># ── 6. Parameter sweep (heatmap) ─────────────────────────────</span>
+fast_windows = np.arange(<span class="num">6</span>, <span class="num">24</span>, <span class="num">2</span>)
+slow_windows = np.arange(<span class="num">20</span>, <span class="num">52</span>, <span class="num">4</span>)
+
+pf_sweep = vbt.Portfolio.from_signals(
+    btc,
+    <span class="c"># pass 2D arrays for vectorized sweep</span>
+    entries_2d, exits_2d,
+    fees=<span class="num">0.001</span>, slippage=<span class="num">0.0005</span>,
+)
+sharpe_heatmap = pf_sweep.sharpe_ratio().vbt.heatmap(
+    x_labels=fast_windows, y_labels=slow_windows
+)</div>
+
+  <div class="sh">Metrics เป้าหมาย (ก่อน live)</div>
+  <div class="grid-3">
+    <div class="card" style="border-color:var(--green-mid)">
+      <div class="card-title" style="color:var(--green)">✓ ผ่าน</div>
+      <ul class="feat-list">
+        <li>Sharpe &gt; 1.5 (out-of-sample)</li>
+        <li>Max DD &lt; 25%</li>
+        <li>Profit Factor &gt; 1.3</li>
+        <li>&gt; 100 trades ใน backtest</li>
+        <li>Stable ข้าม 2+ market regimes</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:var(--amber-mid)">
+      <div class="card-title" style="color:var(--amber)">⚠ ระวัง</div>
+      <ul class="feat-list">
+        <li>Sharpe 1.0–1.5</li>
+        <li>Max DD 25–40%</li>
+        <li>Win Rate &lt; 40% (risk psychology)</li>
+        <li>Returns concentrated ใน 1–2 trades</li>
+        <li>ดีเฉพาะ 1 exchange</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:var(--red-mid)">
+      <div class="card-title" style="color:var(--red)">✗ ไม่ผ่าน</div>
+      <ul class="feat-list">
+        <li>Sharpe &lt; 1.0 out-of-sample</li>
+        <li>Max DD &gt; 40%</li>
+        <li>Total trades &lt; 50</li>
+        <li>Equity curve ไม่ smooth</li>
+        <li>IS/OOS return ต่างกัน &gt; 50%</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── WALK-FORWARD VALIDATION ────────────────────────────── -->
+<div class="section" id="wfv">
+  <div class="info">Walk-forward validation คือวิธีเดียวที่จะรู้ว่า strategy จะ perform จริงใน unseen data · ป้องกัน overfitting ด้วยการ simulate live trading</div>
+
+  <div class="sh">Walk-Forward Structure</div>
+  <div id="wf-viz"></div>
+  <div class="wf-legend">
+    <div class="wf-leg-item"><div class="wf-leg-dot" style="background:var(--blue-bg);border:1px solid var(--blue)"></div>In-sample (train)</div>
+    <div class="wf-leg-item"><div class="wf-leg-dot" style="background:var(--amber-bg);border:1px solid var(--amber-mid)"></div>Out-of-sample (test)</div>
+  </div>
+
+  <div class="sh">3 ประเภทของ Walk-Forward</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Anchored (Expanding)</div>
+      <div class="card-desc">Train window ขยายใหญ่ขึ้นเรื่อยๆ ตั้งแต่จุดเริ่มต้น · เหมาะเมื่อ data ทุก period มีความสำคัญ · ใช้ RAM มากขึ้นเรื่อยๆ</div>
+      <span class="tag tag-blue">ใช้บ่อยที่สุด</span>
+    </div>
+    <div class="card">
+      <div class="card-title">Rolling (Sliding)</div>
+      <div class="card-desc">Train window ขนาดคงที่เลื่อนไปข้างหน้า · ให้ weight กับ recent data มากกว่า · เหมาะเมื่อ market regime เปลี่ยนบ่อย</div>
+      <span class="tag tag-green">Adaptive</span>
+    </div>
+    <div class="card">
+      <div class="card-title">Combinatorial Purged</div>
+      <div class="card-desc">เลือก k folds จาก n ส่วน ทดสอบหลาย path พร้อมกัน · เหมาะกับ ML models · ซับซ้อน แต่ robust ที่สุด</div>
+      <span class="tag tag-amber">Advanced</span>
+    </div>
+  </div>
+
+  <div class="sh">Implementation</div>
+  <div class="code"><span class="kw">from</span> itertools <span class="kw">import</span> product
+<span class="kw">import</span> vectorbt <span class="kw">as</span> vbt
+
+<span class="kw">def</span> <span class="fn">walk_forward_backtest</span>(
+    prices: pd.Series,
+    param_grid: dict,
+    is_window: int = <span class="num">365</span>,    <span class="c"># 1 year in-sample (days)</span>
+    oos_window: int = <span class="num">90</span>,    <span class="c"># 3 months out-of-sample</span>
+    step: int = <span class="num">30</span>           <span class="c"># reoptimize every month</span>
+):
+    results = []
+    n = len(prices)
+    start = is_window
+
+    <span class="kw">while</span> start + oos_window <= n:
+        is_data  = prices.iloc[start - is_window : start]
+        oos_data = prices.iloc[start : start + oos_window]
+
+        <span class="c"># ── Optimize on in-sample ────────────────────────</span>
+        best_sharpe = -np.inf
+        best_params = <span class="kw">None</span>
+
+        <span class="kw">for</span> params <span class="kw">in</span> _param_combos(param_grid):
+            entries, exits = _compute_signals(is_data, **params)
+            pf = vbt.Portfolio.from_signals(
+                is_data, entries, exits, fees=<span class="num">0.001</span>)
+            s = pf.sharpe_ratio()
+            <span class="kw">if</span> s > best_sharpe:
+                best_sharpe, best_params = s, params
+
+        <span class="c"># ── Evaluate on out-of-sample ─────────────────────</span>
+        oos_entries, oos_exits = _compute_signals(oos_data, **best_params)
+        oos_pf = vbt.Portfolio.from_signals(
+            oos_data, oos_entries, oos_exits, fees=<span class="num">0.001</span>)
+
+        results.append({
+            <span class="str">'period_start'</span>: oos_data.index[<span class="num">0</span>],
+            <span class="str">'is_sharpe'</span>: best_sharpe,
+            <span class="str">'oos_sharpe'</span>: oos_pf.sharpe_ratio(),
+            <span class="str">'oos_return'</span>: oos_pf.total_return(),
+            <span class="str">'best_params'</span>: best_params,
+        })
+
+        start += step
+
+    df = pd.DataFrame(results)
+    <span class="c"># IS/OOS ratio: ถ้า < 0.5 = overfit warning</span>
+    df[<span class="str">'is_oos_ratio'</span>] = df[<span class="str">'oos_sharpe'</span>] / df[<span class="str">'is_sharpe'</span>]
+    <span class="kw">return</span> df</div>
+
+  <div class="warn">⚠ IS/OOS Sharpe ratio ควรอยู่ที่ 0.5–0.8 · ถ้า ratio &lt; 0.3 แปลว่า overfit มาก · ถ้า ratio &gt; 1.0 แปลว่า IS data น้อยเกินไป หรือ lucky OOS</div>
+
+  <div class="sh">Deflated Sharpe Ratio (DSR)</div>
+  <div class="card">
+    <div class="card-title">ทำไมต้อง Deflate?</div>
+    <div class="card-desc">ยิ่งทดสอบ params เยอะ โอกาสที่ Sharpe สูงจากโชคมากขึ้น · DSR ปรับ Sharpe ด้วยจำนวน independent trials ที่ทดสอบ · ถ้า DSR &lt; 0.5 = strategy ไม่น่าเชื่อถือ</div>
+    <div class="code" style="margin-top:10px"><span class="c"># Lopez de Prado (2018): Deflated Sharpe Ratio</span>
+<span class="kw">from</span> scipy.stats <span class="kw">import</span> norm
+
+<span class="kw">def</span> <span class="fn">deflated_sharpe_ratio</span>(sr_hat, sr_0_list, T, skew=<span class="num">0</span>, kurt=<span class="num">3</span>):
+    <span class="str">"""
+    sr_hat: observed Sharpe of best strategy
+    sr_0_list: Sharpe of all N strategies tried
+    T: number of observations used
+    """</span>
+    N = len(sr_0_list)
+    sr_0 = np.max(sr_0_list)  <span class="c"># expected max under null</span>
+
+    <span class="c"># Estimated max Sharpe under null (M trials)</span>
+    sr_bench = np.std(sr_0_list) * (
+        ((<span class="num">1</span> - np.euler_gamma) * norm.ppf(<span class="num">1</span> - <span class="num">1</span>/N)) +
+        (np.euler_gamma * norm.ppf(<span class="num">1</span> - <span class="num">1</span>/(N * np.e)))
+    )
+
+    z_stat = (sr_hat - sr_bench) * np.sqrt(T - <span class="num">1</span>) / np.sqrt(
+        <span class="num">1</span> - skew * sr_hat + ((kurt - <span class="num">1</span>) / <span class="num">4</span>) * sr_hat**<span class="num">2</span>
+    )
+    <span class="kw">return</span> norm.cdf(z_stat)  <span class="c"># DSR: probability strategy is genuine</span></div>
+  </div>
+</div>
+
+<!-- ── TRANSACTION COSTS ──────────────────────────────────── -->
+<div class="section" id="costs">
+  <div class="warn">Transaction costs ทำลาย strategy ได้มากกว่าที่คิด · strategy ที่ trade 5 ครั้ง/วัน ต้องการ gross alpha > 0.5%/trade แค่เพื่อ breakeven</div>
+
+  <div class="sh">Cost Components</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">1. Exchange Fees</div>
+      <ul class="feat-list">
+        <li><strong>Maker fee</strong> — โดยทั่วไป 0.02–0.05% (limit order)</li>
+        <li><strong>Taker fee</strong> — โดยทั่วไป 0.04–0.10% (market order)</li>
+        <li><strong>Tier reduction</strong> — volume > $1M/30d ลดได้ 30–50%</li>
+        <li><strong>BNB/OKB discount</strong> — ใช้ native token จ่าย fee ได้ถูกกว่า 25%</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">2. Spread Cost</div>
+      <ul class="feat-list">
+        <li><strong>BTC/USDT</strong> — spread ปกติ 0.01–0.05%</li>
+        <li><strong>ETH/USDT</strong> — spread ปกติ 0.02–0.08%</li>
+        <li><strong>Altcoin</strong> — spread อาจถึง 0.5–2% ใน thin market</li>
+        <li><strong>วิธีวัด</strong> — (ask - bid) / mid × 100%</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">3. Market Impact</div>
+      <ul class="feat-list">
+        <li><strong>Temporary impact</strong> — ราคาเลื่อนตอน fill · กลับมาหลัง trade</li>
+        <li><strong>Permanent impact</strong> — ราคาเปลี่ยนถาวรจาก informed trading</li>
+        <li><strong>Rough rule</strong> — impact ≈ 0.1% × √(order_size / ADV)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">4. Funding Rate (Perp)</div>
+      <ul class="feat-list">
+        <li><strong>Settlement</strong> — ทุก 8 ชั่วโมง (Binance, OKX)</li>
+        <li><strong>Range</strong> — ปกติ ±0.01% ต่อ 8h แต่อาจถึง 0.3%+ ตอน bull run</li>
+        <li><strong>Long position</strong> — จ่าย funding เมื่อ rate &gt; 0</li>
+        <li><strong>Annual cost</strong> — 0.01% × 3 × 365 = 10.95%/year ขั้นต่ำ</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sh">Transaction Cost Model — Interactive Calculator</div>
+  <div class="card">
+    <div class="slider-row">
+      <span class="slider-label">Taker Fee</span>
+      <input type="range" min="0" max="30" value="10" id="s-fee" oninput="calcCost()">
+      <span class="slider-val" id="v-fee">0.100%</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label">Spread (half)</span>
+      <input type="range" min="0" max="100" value="3" id="s-spread" oninput="calcCost()">
+      <span class="slider-val" id="v-spread">0.030%</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label">Slippage</span>
+      <input type="range" min="0" max="100" value="5" id="s-slip" oninput="calcCost()">
+      <span class="slider-val" id="v-slip">0.050%</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label">Funding (per 8h)</span>
+      <input type="range" min="0" max="100" value="1" id="s-fund" oninput="calcCost()">
+      <span class="slider-val" id="v-fund">0.010%</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label">Avg Hold (hours)</span>
+      <input type="range" min="1" max="240" value="24" id="s-hold" oninput="calcCost()">
+      <span class="slider-val" id="v-hold">24h</span>
+    </div>
+    <div class="result-box">
+      <div class="result-row"><span>Entry cost (fee + spread + slip)</span><span id="r-entry">—</span></div>
+      <div class="result-row"><span>Exit cost (fee + spread + slip)</span><span id="r-exit">—</span></div>
+      <div class="result-row"><span>Funding cost (hold period)</span><span id="r-fund">—</span></div>
+      <div class="result-row total"><span>Total round-trip cost</span><span id="r-total">—</span></div>
+      <div class="result-row" style="margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border)"><span style="color:var(--text2);font-size:12px">Min alpha needed per trade</span><span id="r-alpha" style="font-weight:500;color:var(--amber)">—</span></div>
+    </div>
+  </div>
+
+  <div class="sh">Breakeven Analysis by Strategy Type</div>
+  <div class="card">
+    <div id="breakeven-bars"></div>
+  </div>
+</div>
+
+<!-- ── SLIPPAGE & MARKET IMPACT ──────────────────────────── -->
+<div class="section" id="slippage">
+  <div class="sh">Slippage vs Market Impact — ความต่าง</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Slippage</div>
+      <div class="card-desc">ความต่างระหว่างราคาที่ตั้งใจ vs ราคาที่ได้จริง · เกิดจาก order book depth ไม่พอ, latency, และ price movement ระหว่างส่ง order · ทดสอบ model-ได้ด้วย historical order book data</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Market Impact</div>
+      <div class="card-desc">เราทำให้ราคาเลื่อนเพราะ order ของเรา · สำคัญมากเมื่อ order size ใหญ่เทียบกับ ADV · ยิ่ง portfolio โต impact ยิ่งมาก → strategy แต่ละอย่างมี capacity จำกัด</div>
+    </div>
+  </div>
+
+  <div class="sh">Slippage Model — Square Root Law</div>
+  <div class="code"><span class="c"># Almgren-Chriss Square Root Market Impact Model</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">estimate_market_impact</span>(
+    order_size_usd: float,
+    adv_usd: float,           <span class="c"># average daily volume</span>
+    daily_vol: float,         <span class="c"># annualized vol / sqrt(252)</span>
+    eta: float = <span class="num">0.1</span>         <span class="c"># market impact coefficient</span>
+) -> float:
+    <span class="str">"""
+    Returns estimated temporary market impact (% of price).
+    Based on: impact = η × σ × √(Q/ADV)
+    """</span>
+    participation_rate = order_size_usd / adv_usd
+    impact_pct = eta * daily_vol * np.sqrt(participation_rate)
+    <span class="kw">return</span> impact_pct
+
+<span class="c"># Example: $100k order, $10M ADV, 3% daily vol</span>
+impact = estimate_market_impact(
+    order_size_usd=<span class="num">100_000</span>,
+    adv_usd=<span class="num">10_000_000</span>,
+    daily_vol=<span class="num">0.03</span>   <span class="c"># BTC ~3% daily</span>
+)
+print(f<span class="str">"Estimated impact: {impact*100:.4f}%"</span>)  <span class="c"># ≈ 0.03%</span></div>
+
+  <div class="sh">Participation Rate Impact (BTC/USDT)</div>
+  <div class="card" id="impact-card"></div>
+
+  <div class="sh">Strategy Capacity</div>
+  <div class="card">
+    <div class="card-title">Capacity ของแต่ละ strategy type</div>
+    <table class="sig-table" style="margin-top:10px">
+      <thead><tr><th>Strategy</th><th>Est. Capacity</th><th>Primary Limit</th></tr></thead>
+      <tbody>
+        <tr><td>HFT / Market Making</td><td><span class="tag tag-red">$1M–$10M</span></td><td>Latency, spread</td></tr>
+        <tr><td>Short-term momentum (1H)</td><td><span class="tag tag-amber">$5M–$50M</span></td><td>Market impact</td></tr>
+        <tr><td>Trend Following (4H–1D)</td><td><span class="tag tag-green">$50M–$500M</span></td><td>Liquidity, alpha decay</td></tr>
+        <tr><td>Funding Rate Arb</td><td><span class="tag tag-green">$10M–$100M</span></td><td>Funding depth, exchange limits</td></tr>
+        <tr><td>Stat Arb (pairs)</td><td><span class="tag tag-amber">$1M–$20M</span></td><td>Cointegration breakdown</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sh">Realistic Slippage Estimates by Asset</div>
+  <div class="code"><span class="c"># Slippage estimates for position sizing decisions</span>
+SLIPPAGE_TABLE = {
+    <span class="c"># (asset, order_size) -> estimated slippage %</span>
+    <span class="str">'BTC/USDT'</span>:  {<span class="str">'small'</span>: <span class="num">0.001</span>,  <span class="str">'medium'</span>: <span class="num">0.005</span>,  <span class="str">'large'</span>: <span class="num">0.02</span>},   <span class="c"># $10k/$100k/$1M</span>
+    <span class="str">'ETH/USDT'</span>:  {<span class="str">'small'</span>: <span class="num">0.002</span>,  <span class="str">'medium'</span>: <span class="num">0.007</span>,  <span class="str">'large'</span>: <span class="num">0.03</span>},
+    <span class="str">'SOL/USDT'</span>:  {<span class="str">'small'</span>: <span class="num">0.003</span>,  <span class="str">'medium'</span>: <span class="num">0.015</span>,  <span class="str">'large'</span>: <span class="num">0.08</span>},
+    <span class="str">'AVAX/USDT'</span>: {<span class="str">'small'</span>: <span class="num">0.005</span>,  <span class="str">'medium'</span>: <span class="num">0.025</span>,  <span class="str">'large'</span>: <span class="num">0.15</span>},
+    <span class="str">'ALTCOIN'</span>:   {<span class="str">'small'</span>: <span class="num">0.01</span>,   <span class="str">'medium'</span>: <span class="num">0.05</span>,   <span class="str">'large'</span>: <span class="num">0.50</span>},
+}
+
+<span class="kw">def</span> <span class="fn">get_slippage</span>(symbol, order_usd):
+    tier = <span class="str">'small'</span> <span class="kw">if</span> order_usd < <span class="num">20_000</span> <span class="kw">else</span> (<span class="str">'medium'</span> <span class="kw">if</span> order_usd < <span class="num">200_000</span> <span class="kw">else</span> <span class="str">'large'</span>)
+    table = SLIPPAGE_TABLE.get(symbol, SLIPPAGE_TABLE[<span class="str">'ALTCOIN'</span>])
+    <span class="kw">return</span> table[tier]</div>
+</div>
+
+<!-- ── CHECKLIST ──────────────────────────────────────────── -->
+<div class="section" id="checklist">
+  <div class="info">ใช้ checklist นี้ก่อน move จาก backtest ไป paper trading · ทุก item ต้องผ่านก่อน</div>
+
+  <div class="sh">Data Quality</div>
+  <ul class="check-list">
+    <li><div class="check-icon ok">✓</div><div><strong>No look-ahead bias</strong> · ตรวจสอบทุก signal ว่าใช้เฉพาะข้อมูลที่รู้ ณ เวลา t · shift(1) ถูกทิศ</div></li>
+    <li><div class="check-icon ok">✓</div><div><strong>Data gaps handled</strong> · missing bars ถูก fill หรือ exclude อย่างถูกต้อง</div></li>
+    <li><div class="check-icon warn">!</div><div><strong>Survivorship bias check</strong> · ถ้าทดสอบบน altcoins ต้องรวม coins ที่ delist ไปแล้วด้วย</div></li>
+    <li><div class="check-icon ok">✓</div><div><strong>Timezone consistent</strong> · ทุก data source ใช้ UTC และ timestamp ถูก align</div></li>
+  </ul>
+
+  <div class="sh">Signal & Backtest</div>
+  <ul class="check-list">
+    <li><div class="check-icon ok">✓</div><div><strong>Transaction costs included</strong> · ใส่ taker fee, spread estimate, slippage ที่ realistic ไม่ใช่ zero-cost</div></li>
+    <li><div class="check-icon ok">✓</div><div><strong>&gt; 100 trades</strong> · statistical significance ต้องการ sample size พอ</div></li>
+    <li><div class="check-icon warn">!</div><div><strong>Multiple regimes tested</strong> · ทดสอบใน bull market, bear market, sideways ต่างกัน</div></li>
+    <li><div class="check-icon ok">✓</div><div><strong>Parameter sensitivity</strong> · strategy ยังดีเมื่อ params เปลี่ยน ±20% (non-brittle)</div></li>
+    <li><div class="check-icon bad">✗</div><div><strong>P-value of Sharpe</strong> · Sharpe &gt; 0 ต้องมี p-value &lt; 0.05 · ใช้ DSR เมื่อ sweep params เยอะ</div></li>
+  </ul>
+
+  <div class="sh">Walk-Forward Validation</div>
+  <ul class="check-list">
+    <li><div class="check-icon ok">✓</div><div><strong>Out-of-sample Sharpe &gt; 1.0</strong> · measured on held-out periods ไม่ใช่ full backtest</div></li>
+    <li><div class="check-icon warn">!</div><div><strong>IS/OOS ratio 0.4–0.8</strong> · ถ้าน้อยกว่า 0.4 = overfit · ถ้ามากกว่า 0.8 = อาจ IS window สั้นเกินไป</div></li>
+    <li><div class="check-icon ok">✓</div><div><strong>Stable params</strong> · optimal params ไม่เปลี่ยนมากระหว่าง OOS windows</div></li>
+  </ul>
+
+  <div class="sh">Risk & Sizing</div>
+  <ul class="check-list">
+    <li><div class="check-icon ok">✓</div><div><strong>Max drawdown &lt; 25%</strong> · measured on OOS equity curve ไม่ใช่ IS</div></li>
+    <li><div class="check-icon ok">✓</div><div><strong>Position sizing rule defined</strong> · fixed fraction, Kelly, หรือ ATR-based</div></li>
+    <li><div class="check-icon warn">!</div><div><strong>Capacity check</strong> · ขนาด portfolio ที่จะ trade ไม่เกิน strategy capacity</div></li>
+    <li><div class="check-icon ok">✓</div><div><strong>Circuit breaker defined</strong> · หยุด trade เมื่อ daily DD เกิน threshold</div></li>
+  </ul>
+
+  <div class="sh">Paper Trading Gate</div>
+  <div class="good">✓ ผ่านทุก item = พร้อม paper trade อย่างน้อย 4–6 สัปดาห์ · จากนั้น compare paper vs backtest stats · ถ้า deviation &lt; 20% → ready for live (Phase 4)</div>
+
+  <div class="sh">Research Timeline (เดือน 2–3)</div>
+  <div class="card">
+    <div class="step-row" style="margin-top:4px">
+      <div class="step-num" style="background:var(--blue-bg);color:var(--blue);border-color:var(--blue)">W1</div>
+      <div class="step-body"><div class="step-title">Data prep + Feature engineering</div><div class="step-desc">Clean data pipeline · คำนวณ technical features · IC analysis คัดเลือก signals</div></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num" style="background:var(--blue-bg);color:var(--blue);border-color:var(--blue)">W2</div>
+      <div class="step-body"><div class="step-title">Initial backtest + parameter sweep</div><div class="step-desc">vectorbt sweep · ดู heatmap Sharpe vs params · เลือก strategy candidate 2–3 อัน</div></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num" style="background:var(--green-bg);color:var(--green);border-color:var(--green)">W3</div>
+      <div class="step-body"><div class="step-title">Walk-forward validation</div><div class="step-desc">Rolling WFV · คำนวณ IS/OOS ratio · Deflated Sharpe Ratio · ตัด strategies ที่ไม่ผ่าน</div></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num" style="background:var(--green-bg);color:var(--green);border-color:var(--green)">W4</div>
+      <div class="step-body"><div class="step-title">Cost modeling + capacity analysis</div><div class="step-desc">ใส่ realistic costs · วัด min alpha threshold · estimate max capital ที่ deploy ได้</div></div>
+    </div>
+    <div class="step-row" style="margin-bottom:0">
+      <div class="step-num" style="background:var(--amber-bg);color:var(--amber);border-color:var(--amber)">W5–8</div>
+      <div class="step-body"><div class="step-title">Paper trading + iteration</div><div class="step-desc">Deploy best strategy ใน sandbox · monitor real-time · compare vs backtest expectations</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Walk-forward visualization ─────────────────────────────
+(function(){
+  const container = document.getElementById('wf-viz');
+  const periods = 6;
+  const totalBars = 12;
+
+  let html = '';
+  for (let i = 0; i < periods; i++) {
+    const isStart = 0;
+    const isEnd   = 5 + i;        // expanding window
+    const ooStart = isEnd + 1;
+    const ooEnd   = ooStart + 1;
+
+    const isLeft  = (isStart / totalBars * 100).toFixed(1);
+    const isWidth = ((isEnd - isStart + 1) / totalBars * 100).toFixed(1);
+    const ooLeft  = (ooStart / totalBars * 100).toFixed(1);
+    const ooWidth = ((ooEnd - ooStart + 1) / totalBars * 100).toFixed(1);
+
+    html += `<div class="wf-bar-row">
+      <div class="wf-label">Fold ${i+1}</div>
+      <div class="wf-track">
+        <div class="wf-seg seg-train" style="left:${isLeft}%;width:${isWidth}%">IS</div>
+        <div class="wf-seg seg-test"  style="left:${ooLeft}%;width:${ooWidth}%">OOS</div>
+      </div>
+    </div>`;
+  }
+  container.innerHTML = html;
+})();
+
+// ── Transaction cost calculator ────────────────────────────
+function calcCost() {
+  const fee    = document.getElementById('s-fee').value / 1000;
+  const spread = document.getElementById('s-spread').value / 1000;
+  const slip   = document.getElementById('s-slip').value / 1000;
+  const fund   = document.getElementById('s-fund').value / 1000;
+  const hold   = parseInt(document.getElementById('s-hold').value);
+
+  document.getElementById('v-fee').textContent    = (fee*100).toFixed(3) + '%';
+  document.getElementById('v-spread').textContent = (spread*100).toFixed(3) + '%';
+  document.getElementById('v-slip').textContent   = (slip*100).toFixed(3) + '%';
+  document.getElementById('v-fund').textContent   = (fund*100).toFixed(3) + '%';
+  document.getElementById('v-hold').textContent   = hold + 'h';
+
+  const entry = fee + spread + slip;
+  const exit  = fee + spread + slip;
+  const fundCost = fund * (hold / 8);
+  const total = entry + exit + fundCost;
+  const minAlpha = total * 1.5; // 1.5× cost to get positive EV
+
+  document.getElementById('r-entry').textContent = (entry*100).toFixed(4) + '%';
+  document.getElementById('r-exit').textContent  = (exit*100).toFixed(4) + '%';
+  document.getElementById('r-fund').textContent  = (fundCost*100).toFixed(4) + '%';
+  document.getElementById('r-total').textContent = (total*100).toFixed(4) + '%';
+  document.getElementById('r-alpha').textContent = '>' + (minAlpha*100).toFixed(3) + '% per trade';
+}
+calcCost();
+
+// ── Breakeven bar chart ────────────────────────────────────
+(function(){
+  const data = [
+    { label: 'HFT/Scalp (1M)', cost: 0.03, color: 'var(--red)' },
+    { label: 'Day trade (15M)', cost: 0.06, color: 'var(--amber)' },
+    { label: 'Swing (4H)', cost: 0.22, color: 'var(--blue)' },
+    { label: 'Trend (1D)', cost: 0.45, color: 'var(--green)' },
+  ];
+  const maxCost = 0.6;
+  let html = '';
+  data.forEach(d => {
+    const w = (d.cost / maxCost * 100).toFixed(0);
+    html += `<div class="impact-bar-wrap">
+      <div class="impact-label"><span>${d.label}</span><span style="font-weight:500">${d.cost.toFixed(2)}% round-trip</span></div>
+      <div class="impact-track">
+        <div class="impact-fill" style="width:${w}%;background:${d.color};opacity:0.7"></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('breakeven-bars').innerHTML = html;
+})();
+
+// ── Market impact bars ─────────────────────────────────────
+(function(){
+  const data = [
+    { label: '$10k (retail)', impact: 0.003 },
+    { label: '$50k', impact: 0.007 },
+    { label: '$100k', impact: 0.010 },
+    { label: '$500k', impact: 0.022 },
+    { label: '$1M', impact: 0.031 },
+    { label: '$5M', impact: 0.070 },
+  ];
+  const maxImpact = 0.08;
+  let html = '';
+  data.forEach(d => {
+    const w = (d.impact / maxImpact * 100).toFixed(0);
+    const color = d.impact < 0.01 ? 'var(--green)' : d.impact < 0.03 ? 'var(--amber)' : 'var(--red)';
+    html += `<div class="impact-bar-wrap">
+      <div class="impact-label"><span>${d.label}</span><span style="font-weight:500;color:${color}">${(d.impact*100).toFixed(3)}%</span></div>
+      <div class="impact-track">
+        <div class="impact-fill" style="width:${w}%;background:${color};opacity:0.75"></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('impact-card').innerHTML = '<div class="sh" style="margin-top:0">Estimated temporary market impact — BTC/USDT Binance</div>' + html;
+})();
+</script>
+</body>
+</html>
